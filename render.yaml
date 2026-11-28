@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: buscador-profesores
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /var/data/profesores.db
+    disk:
+      name: datos
+      mountPath: /var/data
+      sizeGB: 1

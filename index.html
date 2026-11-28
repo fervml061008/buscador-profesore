@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de profesores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#414860;--panel:#4b5270;--teal:#4dc3cf;--ink:#fff;--mute:#c4c9dc;--red:#e72130;--green:#27b45a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.4 "Open Sans",system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+h1,h2{color:var(--teal);font-weight:700;margin:0}
+.titulo{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1}
+label{display:block;color:var(--teal);font-weight:700;font-size:1.25rem;margin:14px 0 6px}
+input,select{width:100%;height:54px;padding:0 20px;border:0;border-radius:20px;background:#fff;color:#222;font:inherit}
+select{padding:0 14px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:20px;padding:12px 22px;background:var(--teal);color:#16212b}
+button.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal);padding:8px 18px}
+.err{color:#ff9aa4;min-height:1.5em;margin:10px 0 0;font-size:1rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Acceso */
+.login{min-height:100vh;display:flex;flex-direction:column}
+.login .form{width:min(480px,100%);margin:0 auto;padding:0 20px}
+.arco{width:100%;max-width:980px;margin:0 auto;display:block}
+.arco text{font:900 82px "Fraunces",Georgia,serif;fill:var(--teal)}
+.pulpos{height:128px;margin-top:auto;background:url(img/pulpos.png) repeat-x left bottom}
+.link{background:none;color:var(--teal);text-decoration:underline;padding:8px;font-weight:600;display:block;margin:6px auto 0}
+.tabs{display:flex;gap:10px;margin:14px 0 0}
+.tabs button{flex:1;background:transparent;color:var(--mute);border:2px solid #6a7192;padding:8px}
+.tabs button.act{background:var(--teal);color:#16212b;border-color:var(--teal)}
+/* Lista */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:10px}
+.top img{height:96px;justify-self:end}
+.buscar{display:block;max-width:520px;margin:6px auto 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px}
+.card{background:none;color:var(--ink);padding:0;border-radius:0;text-align:center;font-weight:400}
+.foto{position:relative;aspect-ratio:4/3;border:1px solid #9bd6e0;overflow:hidden;background:#cfeafb}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .bola{position:absolute;right:10px;bottom:10px;width:22px;height:22px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.card span.n{display:block;margin-top:8px}
+.vacio{text-align:center;color:var(--mute);padding:40px 0;grid-column:1/-1}
+/* Bolas */
+.bola{display:inline-block;width:52px;height:52px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ff9aa0,var(--red) 55%,#8d0d18)}
+.bola.si{background:radial-gradient(circle at 35% 30%,#a6f5bf,var(--green) 55%,#0c6a31)}
+/* Detalle */
+.det{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;margin-top:22px;align-items:start}
+.estado{display:flex;align-items:center;gap:18px;font-size:1.6rem;margin-bottom:26px}
+.horario{background:#fff;color:#111;overflow-x:auto;border:1px solid #ddd}
+.horario table{border-collapse:collapse;width:100%;min-width:560px;font-size:.78rem;table-layout:fixed}.horario th.h,.horario td.h{width:96px}
+.horario th,.horario td{border:1px solid #333;padding:8px 5px;text-align:center}
+.horario th{background:#c9c4ec;font-size:.9rem}
+.horario th.h,.horario td.h{background:#d7d2f2;font-weight:700;white-space:nowrap}
+.panel{background:var(--panel);border-radius:20px;padding:22px}
+.panel h3{margin:0 0 8px;color:var(--teal);font-size:1.3rem}
+.btn-disp{width:100%;margin-top:16px;padding:20px;font-size:1.25rem}
+.bola.gr{width:96px;height:96px}
+.lista-h{width:100%;border-collapse:collapse;margin:6px 0}
+.lista-h td{padding:8px 4px;border-bottom:1px solid #5d6585;font-size:.95rem}
+.lista-h button{padding:4px 12px;font-size:.85rem;background:transparent;color:#ff9aa4;border:2px solid #ff9aa4;border-radius:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 .full{grid-column:1/3}
+.f-prev{width:120px;aspect-ratio:4/3;object-fit:cover;border:1px solid #9bd6e0;display:block;margin-bottom:10px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.det{grid-template-columns:1fr}.top img{height:64px}.arco text{font-size:74px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const DIAS = ["", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+const PASTEL = ["#fbf3d5", "#e3efd9", "#e0ecf8", "#f6e3d3", "#e9e3f6"];
+const SIN_FOTO = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#f1faff"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="170" cy="75" r="24" fill="#fff"/><rect x="140" y="75" width="95" height="25" rx="12" fill="#fff"/><path d="M0 220 C80 190 140 215 220 230 S360 220 400 200 V300 H0Z" fill="#c6e17f"/><path d="M0 240 C90 210 170 250 260 245 S360 235 400 225 V300 H0Z" fill="#8aa300"/></svg>');
+const app = document.getElementById("app");
+let token = localStorage.getItem("token"), user = JSON.parse(localStorage.getItem("user") || "null");
+let profes = [], seleccion = null, busqueda = "", timer = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const foto = p => p.foto_ts ? `/foto/${p.id}?t=${p.foto_ts}` : SIN_FOTO;
+
+async function api(ruta, metodo = "GET", cuerpo) {
+  const r = await fetch("/api" + ruta, {
+    method: metodo,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { salir(); throw new Error(d.error); }
+  if (!r.ok) throw new Error(d.error || "Algo salió mal. Intenta de nuevo.");
+  return d;
+}
+function salir() { clearInterval(timer); token = null; user = null; localStorage.clear(); seleccion = null; render(); }
+function render() { clearInterval(timer); if (!token) return acceso(); return user.rol === "profesor" ? panelProfesor() : listaAlumno(); }
+
+// ---------- 1. Acceso ----------
+function acceso() {
+  let modo = "login", rol = "alumno";
+  const pinta = () => {
+    app.innerHTML = `<div class="login">
+      <svg class="arco" viewBox="0 0 1000 330" role="img" aria-label="Buscador De Profesores">
+        <path id="a" d="M 30 310 Q 500 -110 970 310" fill="none"/>
+        <text text-anchor="middle"><textPath href="#a" startOffset="50%">Buscador De Profesores</textPath></text>
+      </svg>
+      <div class="form">
+        ${modo === "reg" ? `<div class="tabs"><button data-r="alumno" class="${rol === "alumno" ? "act" : ""}">Alumno</button><button data-r="profesor" class="${rol === "profesor" ? "act" : ""}">Profesor</button></div>
+          <label for="nombre">Nombre completo:</label><input id="nombre" autocomplete="name">
+          ${rol === "profesor" ? `<label for="materia">Materia:</label><input id="materia"><label for="codigo">Código de profesor:</label><input id="codigo" placeholder="Si tu escuela te dio uno">` : ""}` : ""}
+        <label for="u">Usuario:</label><input id="u" autocomplete="username">
+        <label for="p">Contraseña:</label><input id="p" type="password" autocomplete="${modo === "login" ? "current-password" : "new-password"}">
+        <p class="err" id="err" role="alert"></p>
+        <button id="ok" style="width:100%">${modo === "login" ? "Entrar" : "Crear cuenta"}</button>
+        <button class="link" id="mod">${modo === "login" ? "Crear una cuenta nueva" : "Ya tengo cuenta"}</button>
+      </div>
+      <div class="pulpos" aria-hidden="true"></div></div>`;
+    app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { rol = b.dataset.r; pinta(); });
+    document.getElementById("mod").onclick = () => { modo = modo === "login" ? "reg" : "login"; pinta(); };
+    const enviar = async () => {
+      const v = id => (document.getElementById(id)?.value || "").trim(), pw = document.getElementById("p").value;
+      try {
+        if (modo === "reg") await api("/registro", "POST", { usuario: v("u"), password: pw, nombre: v("nombre"), rol, materia: v("materia"), codigo: v("codigo") });
+        const d = await api("/login", "POST", { usuario: v("u"), password: pw });
+        token = d.token; user = d.user; localStorage.setItem("token", token); localStorage.setItem("user", JSON.stringify(user));
+        render();
+      } catch (e) { document.getElementById("err").textContent = e.message; }
+    };
+    document.getElementById("ok").onclick = enviar;
+    document.getElementById("p").onkeydown = e => { if (e.key === "Enter") enviar(); };
+  };
+  pinta();
+}
+
+// ---------- 2. Lista de profesores (alumno) ----------
+async function listaAlumno() {
+  app.className = "";
+  app.innerHTML = `
+    <div class="top"><div><button class="ghost" id="salir">Salir</button></div><h1 class="titulo" style="text-align:center">Profesores</h1><img src="img/lupa.png" alt=""></div>
+    <input class="buscar" id="q" type="search" placeholder="Buscar profesor o materia" aria-label="Buscar profesor" value="${esc(busqueda)}">
+    <div class="grid" id="lista"></div>`;
+  document.getElementById("salir").onclick = salir;
+  const q = document.getElementById("q");
+  const pintar = () => {
+    const t = busqueda.toLowerCase();
+    const res = profes.filter(p => (p.nombre + " " + (p.materia || "")).toLowerCase().includes(t));
+    document.getElementById("lista").innerHTML = res.length ? res.map(p => `
+      <button class="card" data-id="${p.id}"><div class="foto"><img src="${foto(p)}" alt="" loading="lazy"><span class="bola ${p.disponible ? "si" : ""}" title="${p.disponible ? "Disponible" : "No disponible"}"></span></div>
+      <span class="n">${esc(p.nombre)}</span></button>`).join("")
+      : `<p class="vacio">${profes.length ? "Ningún profesor coincide con tu búsqueda." : "Aún no hay profesores registrados."}</p>`;
+    document.querySelectorAll(".card").forEach(b => b.onclick = () => { seleccion = +b.dataset.id; detalle(); });
+  };
+  q.oninput = () => { busqueda = q.value; pintar(); };
+  try { profes = await api("/profesores"); } catch {}
+  pintar();
+  timer = setInterval(async () => { try { profes = await api("/profesores"); if (document.getElementById("lista")) pintar(); } catch {} }, 15000);
+}
+
+// ---------- 3. Detalle: horario, disponibilidad y clase actual ----------
+function tablaHorario(hs) {
+  if (!hs.length) return `<p style="padding:30px;text-align:center">Este profesor aún no ha publicado su horario.</p>`;
+  const slots = [...new Map(hs.map(h => [h.inicio + "-" + h.fin, h])).values()].sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const color = c => PASTEL[[...c].reduce((s, ch) => s + ch.charCodeAt(0), 0) % PASTEL.length];
+  return `<table><thead><tr><th class="h">Horario</th>${DIAS.slice(1).map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>
+    ${slots.map(s => `<tr><td class="h">${s.inicio}–${s.fin}</td>${[1, 2, 3, 4, 5].map(d => {
+      const h = hs.find(x => x.dia === d && x.inicio === s.inicio && x.fin === s.fin);
+      return h ? `<td style="background:${color(h.clase)}">${esc(h.clase)}</td>` : `<td style="background:#e8f1fb"></td>`;
+    }).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function claseActual(hs) {
+  const n = new Date(), hhmm = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+  const h = hs.find(x => x.dia === n.getDay() && x.inicio <= hhmm && hhmm < x.fin);
+  return h ? h.clase : "Sin clase en este momento";
+}
+function detalle() {
+  const p = profes.find(x => x.id === seleccion);
+  if (!p) { seleccion = null; return listaAlumno(); }
+  clearInterval(timer);
+  app.innerHTML = `
+    <button class="ghost" id="volver">‹ Volver</button>
+    <h1 class="titulo" style="margin-top:12px">Profesor: ${esc(p.nombre)}</h1>
+    <div class="det"><div class="horario">${tablaHorario(p.horario)}</div>
+      <div><div class="estado">Disponibilidad: <span class="bola ${p.disponible ? "si" : ""}" role="img" aria-label="${p.disponible ? "Disponible" : "No disponible"}"></span></div>
+      <div class="estado" style="font-size:1.6rem;align-items:flex-start">Clase: <span style="font-size:1.25rem;margin-top:5px">${esc(claseActual(p.horario))}</span></div></div></div>`;
+  document.getElementById("volver").onclick = () => { seleccion = null; listaAlumno(); };
+  timer = setInterval(async () => { try { profes = await api("/profesores"); if (document.getElementById("volver")) { const y = scrollY; detalle(); scrollTo(0, y); } } catch {} }, 15000);
+}
+
+// ---------- 4. Panel del profesor ----------
+function reducirFoto(archivo) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    img.onload = () => { const e = Math.min(1, 480 / img.width), c = document.createElement("canvas");
+      c.width = img.width * e; c.height = img.height * e; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .8)); };
+    img.onerror = () => mal(new Error("No se pudo leer esa imagen."));
+    img.src = URL.createObjectURL(archivo);
+  });
+}
+async function panelProfesor() {
+  let yo;
+  try { yo = await api("/yo"); } catch { return; }
+  app.innerHTML = `
+    <div class="row"><h1 class="titulo">Usuario: ${esc(yo.nombre)}</h1><button class="ghost" id="salir">Salir</button></div>
+    <div class="det">
+      <div class="panel"><h3>Mis horarios de atención</h3>
+        ${yo.horario.length ? `<table class="lista-h">${yo.horario.map(h => `<tr><td>${DIAS[h.dia]}</td><td>${h.inicio}–${h.fin}</td><td>${esc(h.clase)}</td><td style="text-align:right"><button data-del="${h.id}" aria-label="Quitar ${esc(h.clase)}">Quitar</button></td></tr>`).join("")}</table>` : `<p style="color:var(--mute)">Agrega tus clases para que los alumnos vean tu horario.</p>`}
+        <div class="g2" style="margin-top:12px">
+          <div class="full"><label for="clase" style="margin-top:0">Clase:</label><input id="clase" placeholder="Ej. Taller de Cómputo – K10C" maxlength="60"></div>
+          <div class="full"><label for="dia">Día:</label><select id="dia">${DIAS.slice(1).map((d, i) => `<option value="${i + 1}">${d}</option>`).join("")}</select></div>
+          <div><label for="ini">Desde:</label><input id="ini" type="time" value="07:00"></div>
+          <div><label for="fin">Hasta:</label><input id="fin" type="time" value="07:50"></div>
+        </div>
+        <p class="err" id="err" role="alert"></p><button id="add" style="width:100%">Agregar al horario</button></div>
+      <div>
+        <div class="estado">Disponibilidad: <span class="bola gr ${yo.disponible ? "si" : ""}" role="img" aria-label="${yo.disponible ? "Disponible" : "No disponible"}"></span></div>
+        <p style="margin:0;color:var(--mute)">Los alumnos ven este color junto a tu nombre.</p>
+        <button class="btn-disp" id="tg" style="background:${yo.disponible ? "#ff9aa4" : "#7fe0a3"}">${yo.disponible ? "Marcarme como no disponible" : "Marcarme como disponible"}</button>
+        <div class="panel" style="margin-top:22px"><h3>Mi foto</h3>
+          <img class="f-prev" src="${foto(yo)}" alt="Tu foto actual"><input id="arch" type="file" accept="image/*" style="height:auto;padding:10px;border-radius:14px">
+          <p class="err" id="errf" role="alert"></p></div></div></div>`;
+  document.getElementById("salir").onclick = salir;
+  document.getElementById("tg").onclick = async () => { await api("/yo/disponibilidad", "PUT", { disponible: !yo.disponible }); panelProfesor(); };
+  document.getElementById("add").onclick = async () => {
+    try { await api("/yo/horario", "POST", { clase: document.getElementById("clase").value, dia: +document.getElementById("dia").value, inicio: document.getElementById("ini").value, fin: document.getElementById("fin").value }); panelProfesor(); }
+    catch (e) { document.getElementById("err").textContent = e.message; }
+  };
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { await api("/yo/horario/" + b.dataset.del, "DELETE"); panelProfesor(); });
+  document.getElementById("arch").onchange = async e => {
+    if (!e.target.files[0]) return;
+    try { await api("/yo/foto", "PUT", { foto: await reducirFoto(e.target.files[0]) }); panelProfesor(); }
+    catch (er) { document.getElementById("errf").textContent = er.message; }
+  };
+}
+
+render();
+</script>
+</body>
+</html>
